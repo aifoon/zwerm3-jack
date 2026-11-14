@@ -28,18 +28,23 @@ const jacktripDarwinPaths = (): JacktripPaths => ({
 });
 
 /**
+ * The folder that holds the Jacktrip binary for the processor we run on
+ * @returns arm (32 bit), arm64 or x64
+ */
+const linuxArchFolder = (): string => {
+  if (process.arch === 'arm') return 'arm';
+  if (process.arch === 'arm64') return 'arm64';
+  return 'x64';
+};
+
+/**
  * This will return the Linux Paths for the Jacktrip instance (Linux)
  * @returns The Linux JacktripPaths
  */
 const jacktripLinuxPaths = (): JacktripPaths => ({
   jackTrip: Zwerm3Jack.hasCustomJacktripBinPath
     ? Zwerm3Jack.jacktripBinPath
-    : path.join(
-        JACKTRIP_BIN_PATH,
-        'linux',
-        process.arch === 'arm' ? 'arm' : 'x64',
-        'jacktrip'
-      ),
+    : path.join(JACKTRIP_BIN_PATH, 'linux', linuxArchFolder(), 'jacktrip'),
 });
 
 /**

@@ -29,6 +29,12 @@ import {
 import { getJackPaths } from './jack/JackPaths';
 import { getJacktripPaths } from './jack/JacktripPaths';
 import {
+  buildJacktripHubClientArgs,
+  buildJacktripHubServerArgs,
+  buildJacktripP2PClientArgs,
+  buildJacktripP2PServerArgs,
+} from './jack/JacktripArgs';
+import {
   startJackDmp,
   startJackDmpAsync,
   isJackDmpRunning,
@@ -42,6 +48,10 @@ import * as Zwerm3JackEnums from './enums';
 import * as Zwerm3Jack from './Zwerm3Jack';
 
 export {
+  buildJacktripHubClientArgs,
+  buildJacktripHubServerArgs,
+  buildJacktripP2PClientArgs,
+  buildJacktripP2PServerArgs,
   connectChannel,
   disconnectChannel,
   getJackPaths,

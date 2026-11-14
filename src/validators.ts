@@ -33,4 +33,4 @@ export const validateBitRate = (bitRate: number): boolean =>
  * @returns boolean
  */
 export const validateHubPatchMode = (hubPatchMode: number): boolean =>
-  [1, 2, 3, 4, 5].includes(hubPatchMode);
+  [0, 1, 2, 3, 4, 5].includes(hubPatchMode);

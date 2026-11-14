@@ -23,7 +23,7 @@ const getConnections = (): {
     const source = output[i].trim();
     const destinations = [];
     let y = 1;
-    while (output[i + y].startsWith(' ')) {
+    while (output[i + y]?.startsWith(' ')) {
       destinations.push(output[i + y].trim());
       y += 1;
     }
@@ -53,51 +53,69 @@ export const hasConnection = ({ source, destination }: ChannelConnection) => {
   return connection?.destinations.includes(destination);
 };
 
+const MAX_TRIES = 5;
+const RETRY_DELAY_MS = 500;
+
+const delay = (ms: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
+
+/**
+ * Runs a jack command until the connection is in the wanted state
+ * @returns true when the wanted state is reached, false after the last try
+ */
+const changeConnection = async (
+  jackCommand: string,
+  { source, destination }: ChannelConnection,
+  shouldBeConnected: boolean,
+  currentTry: number
+): Promise<boolean> => {
+  const isInWantedState = () =>
+    Boolean(hasConnection({ source, destination })) === shouldBeConnected;
+
+  for (let attempt = currentTry; attempt <= MAX_TRIES; attempt += 1) {
+    spawnSync(jackCommand, [source, destination]);
+    if (isInWantedState()) return true;
+
+    // Jack sometimes needs a moment before the change is visible
+    // eslint-disable-next-line no-await-in-loop
+    await delay(RETRY_DELAY_MS);
+    if (isInWantedState()) return true;
+  }
+  return false;
+};
+
 /**
  * Connect a source and destination channel in Jack
  *
  * @param param0 ChannelConnection
- * @returns A message about what is done
+ * @returns true when the channels are connected
  */
-export const connectChannel = async (
-  { source, destination }: ChannelConnection,
+export const connectChannel = (
+  channelConnection: ChannelConnection,
   currentTry = 0
 ): Promise<boolean> =>
-  new Promise((resolve) => {
-    const jackPaths = getJackPaths();
-    spawnSync(jackPaths.jackConnect, [source, destination]);
-    if (currentTry >= 5) resolve(false);
-    if (!hasConnection({ source, destination })) {
-      setTimeout(async () => {
-        if (!hasConnection({ source, destination })) {
-          await connectChannel({ source, destination }, currentTry + 1);
-        }
-      }, 500);
-    } else {
-      resolve(true);
-    }
-  });
+  changeConnection(
+    getJackPaths().jackConnect,
+    channelConnection,
+    true,
+    currentTry
+  );
 
 /**
  * Disconnect a source and destination channel in Jack
  *
  * @param param0 ChannelConnection
- * @returns A message about what is done
+ * @returns true when the channels are disconnected
  */
 export const disconnectChannel = (
-  { source, destination }: ChannelConnection,
+  channelConnection: ChannelConnection,
   currentTry = 0
 ): Promise<boolean> =>
-  new Promise((resolve) => {
-    const jackPaths = getJackPaths();
-    spawnSync(jackPaths.jackDisconnect, [source, destination]);
-    if (currentTry >= 5) resolve(false);
-    if (hasConnection({ source, destination })) {
-      setTimeout(async () => {
-        if (hasConnection({ source, destination }))
-          await disconnectChannel({ source, destination }, currentTry + 1);
-      }, 500);
-    } else {
-      resolve(true);
-    }
-  });
+  changeConnection(
+    getJackPaths().jackDisconnect,
+    channelConnection,
+    false,
+    currentTry
+  );

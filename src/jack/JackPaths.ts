@@ -55,7 +55,7 @@ const jackDarwinPaths = (): JackPaths => ({
  */
 const jackLinuxPaths = (): JackPaths => ({
   jackConnect: `${getJackFolderPath()}/jack_connect`,
-  jackDisconnect: `${getJackFolderPath()}/jack_connect`,
+  jackDisconnect: `${getJackFolderPath()}/jack_disconnect`,
   jackDmp: `${getJackFolderPath()}/jackd`,
   jackLsp: `${getJackFolderPath()}/jack_lsp`,
 });

@@ -102,8 +102,9 @@ export const startJackDmp = (
   // Add the samplerate
   cliParams.addParam({ flag: '-r', value: sampleRate.toString() });
 
-  // Specify the number of periods of playback latency.
-  if (periods !== -1)
+  // Specify the number of periods of playback latency. Only ALSA knows
+  // periods: for CoreAudio -n is a list of input channels to open.
+  if (periods !== -1 && process.platform === 'linux')
     cliParams.addParam({ flag: '-n', value: periods.toString() });
 
   try {

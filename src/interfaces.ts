@@ -26,11 +26,28 @@ export interface JacktripParams {
   realtimePriority?: boolean;
   localPort?: number;
   connectDefaultAudioPorts?: boolean;
+  /**
+   * The Jacktrip buffer strategy (--bufstrategy). Leave it out (or -1) for
+   * the classic queue. With 3 or 4 Jacktrip conceals late or lost packets,
+   * and queueBuffer becomes a tolerance in milliseconds instead of a number
+   * of packets.
+   */
+  bufferStrategy?: number;
+  /**
+   * Play silence when a packet is missing (-z). Defaults to true for the
+   * classic queue and false when bufferStrategy is 3 or 4.
+   */
+  zeroUnderrun?: boolean;
+  /**
+   * Print network statistics every x seconds (-I). 0 or left out is off.
+   */
+  ioStatInterval?: number;
 }
 
 export interface JacktripHubServerParams extends JacktripParams {
   bitRate?: BitRate;
   hubPatchMode?: HubPatchMode;
+  redundancy?: number;
 }
 
 export interface JacktripHubClientParams extends JacktripParams {
@@ -42,6 +59,11 @@ export interface JacktripHubClientParams extends JacktripParams {
   sendChannels?: number;
   remotePort?: number;
   compressor?: boolean;
+  /**
+   * The name this client gets in Jack on the hub server (-K).
+   * Defaults to `${clientName}-remote`.
+   */
+  remoteName?: string;
 }
 
 export interface JacktripP2PServerParams extends JacktripParams {
