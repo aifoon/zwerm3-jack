@@ -93,6 +93,7 @@ export const buildJacktripHubServerArgs = (
     redundancy = 1,
     localPort = 4464,
     connectDefaultAudioPorts = true,
+    udpBasePort,
   } = params;
 
   if (!validateHubPatchMode(hubPatchMode))
@@ -127,6 +128,10 @@ export const buildJacktripHubServerArgs = (
 
   // Set the local port
   cliParams.addParam({ flag: '-B', value: localPort.toString() });
+
+  // The first UDP port for the clients, only when asked for
+  if (udpBasePort !== undefined)
+    cliParams.addParam({ flag: '-U', value: udpBasePort.toString() });
 
   // If we don't want to connect the default audio ports
   if (!connectDefaultAudioPorts) cliParams.addParam({ flag: '-D' });

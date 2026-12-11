@@ -83,6 +83,15 @@ describe('Jacktrip arguments', () => {
     ).toContain('-r 2');
   });
 
+  test('hub server gets its own UDP ports only when asked for', () => {
+    expect(buildJacktripHubServerArgs({}).toStringArray()).not.toContain('-U');
+    expect(
+      buildJacktripHubServerArgs({ localPort: 4495, udpBasePort: 14500 })
+        .toStringArray()
+        .join(' ')
+    ).toContain('-B 4495 -U 14500');
+  });
+
   test('statistics are off unless an interval is given', () => {
     expect(buildJacktripHubClientArgs({}).toStringArray()).not.toContain('-I');
     expect(

@@ -48,6 +48,14 @@ export interface JacktripHubServerParams extends JacktripParams {
   bitRate?: BitRate;
   hubPatchMode?: HubPatchMode;
   redundancy?: number;
+  /**
+   * The first UDP port the hub server gives to its clients (-U); client n
+   * gets this port + n. Left out, Jacktrip starts at 61002 plus the
+   * distance of localPort from 4464. That range lies inside the ports an
+   * operating system hands out to other programs, and the hub server stops
+   * altogether when one of its ports is taken.
+   */
+  udpBasePort?: number;
 }
 
 export interface JacktripHubClientParams extends JacktripParams {
